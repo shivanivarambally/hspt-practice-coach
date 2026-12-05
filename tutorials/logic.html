@@ -218,20 +218,20 @@ const X=(x,y)=>`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="20" fo
 const fig=(cls,inner,cap)=>`<div class="fig ${cls}">${inner}<div class="cap">${cap}</div></div>`;
 
 document.getElementById('shapes').innerHTML=
-  fig('',svg(240,170,circ(120,85,75,COL.b,'B',120,30)+circ(120,100,33,COL.a,'A',120,105)),'<b>All A are B</b><br>A sits inside B')+
+  fig('',svg(240,170,circ(120,85,75,COL.b,'B',120,38)+circ(120,100,33,COL.a,'A',120,105)),'<b>All A are B</b><br>A sits inside B')+
   fig('',svg(240,170,circ(65,85,50,COL.a,'A')+circ(175,85,50,COL.b,'B')),'<b>No A are B</b><br>far apart, never touching')+
   fig('',svg(240,170,circ(92,85,55,COL.a,'A',72,85)+circ(148,85,55,COL.b,'B',168,85)+X(120,85)),'<b>Some A are B</b><br>overlap; ✕ marks the shared part');
 
 document.getElementById('plums').innerHTML=
-  fig('good',svg(340,200,circ(170,100,90,COL.b,'veks',170,28)+circ(140,110,35,COL.a,'plums',125,112)+circ(190,128,40,COL.c,'rals',205,148)+X(166,118)),'<b>Picture 1:</b> rals overlap the plums.<br>Some plums are rals ✓')+
-  fig('bad',svg(340,200,circ(170,100,90,COL.b,'veks',170,28)+circ(115,110,35,COL.a,'plums')+circ(235,100,45,COL.c,'rals',262,104)+X(212,100)),'<b>Picture 2:</b> rals stay away from the plums.<br>No plum is a ral ✗');
+  fig('good',svg(340,200,circ(170,100,90,COL.b,'veks',170,36)+circ(136,108,38,COL.a,'plums',128,100)+circ(190,128,40,COL.c,'rals',205,148)+X(166,118)),'<b>Picture 1:</b> rals overlap the plums.<br>Some plums are rals ✓')+
+  fig('bad',svg(340,200,circ(170,100,90,COL.b,'veks',170,36)+circ(115,110,35,COL.a,'plums')+circ(245,100,45,COL.c,'rals',272,104)+X(215,100)),'<b>Picture 2:</b> rals stay away from the plums.<br>No plum is a ral ✗');
 
 document.getElementById('athletes').innerHTML=
-  fig('good',svg(340,210,circ(170,100,90,COL.b,'healthy',170,26)+circ(178,112,50,COL.a,'athletes',196,116)+circ(110,140,45,COL.c,'students',88,162)+X(140,128)),'Students drawn on the left: ✕ is inside healthy ✓')+
-  fig('good',svg(340,210,circ(170,100,90,COL.b,'healthy',170,26)+circ(162,112,50,COL.a,'athletes',144,116)+circ(232,140,45,COL.c,'students',254,162)+X(202,128)),'Try them on the right: ✕ is still inside healthy ✓');
+  fig('good',svg(340,225,circ(170,100,90,COL.b,'healthy',170,34)+circ(178,112,50,COL.a,'athletes',196,116)+circ(110,140,45,COL.c,'students',110,203)+X(140,128)),'Students drawn on the left: ✕ is inside healthy ✓')+
+  fig('good',svg(340,225,circ(170,100,90,COL.b,'healthy',170,34)+circ(162,112,50,COL.a,'athletes',144,116)+circ(232,140,45,COL.c,'students',232,203)+X(202,128)),'Try them on the right: ✕ is still inside healthy ✓');
 
 document.getElementById('glorps').innerHTML=
-  fig('bad',svg(340,190,circ(110,95,72,COL.b,'blue',110,36)+circ(110,108,32,COL.a,'glorps')+circ(262,95,50,COL.c,'flinks')),'Glorps are trapped inside “blue,” and flinks can never touch blue.')+
+  fig('bad',svg(340,190,circ(110,95,72,COL.b,'blue',110,46)+circ(110,108,32,COL.a,'glorps')+circ(262,95,50,COL.c,'flinks')),'Glorps are trapped inside “blue,” and flinks can never touch blue.')+
   `<div class="fig" style="display:flex;align-items:center;justify-content:center;text-align:left;padding:16px"><div>Try to draw a glorp that is a flink. <b>You can’t.</b> The facts force the opposite, so “Some glorps are flinks” is <span class="pill f">FALSE</span>.<br><br>And “<b>No</b> glorps are flinks” would be <span class="pill t">TRUE</span>.</div></div>`;
 
 function lineFig(names,cap,cls){const n=names.length,gap=260/(n-1);let s=`<line x1="30" y1="60" x2="310" y2="60" stroke="#9aa7b6" stroke-width="3"/><text x="30" y="28" font-size="13" fill="#65708a">taller / more / earlier</text><text x="310" y="28" font-size="13" fill="#65708a" text-anchor="end">shorter / less / later</text>`;
