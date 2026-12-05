@@ -51,6 +51,15 @@
     'Challenge Test 5':'Reading and Math were perfect, with plenty of time left. Quant: the clock ran out for the second test in a row, leaving 2 blanks. Guess after about 45 seconds, and fill every blank in the last minute. The Language misses are all rules you can memorize: “Jordan and <b>me</b>,” shortest sentence wins, and <b>a</b>ffect = <b>a</b>ction. Verbal: watch for the “must be true” logic trap.',
   };
 
+  // Claude's written review of the first 2-hour simulation (Dec 4 evening).
+  const SIM_REVIEW={title:'Full Simulation — 2 Hours',from:local('2026-12-04T16:30:00'),to:local('2026-12-05T06:00:00'),text:`
+    <p><b>Huge wins:</b> Quant pacing is fixed. You answered all 44 with almost 2 minutes left (93%). Math 94%. Reading comprehension: 33 of 34 right.</p>
+    <p><b>The big one: Language (56%) was mostly about how the question works, not about what you know.</b> These questions ask you to find the sentence with the <b>mistake</b>. You chose “No mistakes” 13 times when there was an error, and 7 times you picked a sentence that was correct. Many of these rules you already know (“Me and Carlos,” “affect/effect,” “Neither… were”). Read A, B, and C one at a time, ask “what’s wrong here?”, and choose D only if all three are clean. On the real test, “No mistakes” is right only once in a while.</p>
+    <p><b>Opposite questions:</b> on abundant, conceal, obscure, and tranquil you chose the word that means the <b>same</b>. That is the trap. Say “opposite” to yourself before you answer.</p>
+    <p><b>Words to review:</b> prudent (wise), vivid (clear), commence (begin), reprimand (scold), arduous (difficult), concise (brief), novice (beginner, opposite: expert), obscure (unknown, opposite: famous), tranquil (calm, opposite: turbulent).</p>
+    <p><b>Math traps:</b> 0.25 × 0.4: count decimal places (2 + 1 = 3), so 100 → 0.100 = 0.1. Scale problems: change feet to inches <i>first</i> (16 ft = 192 in). Working backward: undo in reverse order (49 − 5, then ÷ 4).</p>
+    <p><b>Don’t overthink:</b> “Maria > Jon > Lee” is simply true. Only “some” statements make things uncertain.</p>`};
+
   // Tips matched to the kinds of questions that were missed (any test, including future attempts).
   const TIPS=[
     [/first two statements|must be true|Therefore, no/i,'Logic: only pick what is <b>guaranteed</b>. With “some,” you usually can’t connect the groups. Test it with real words (dogs, animals, fish).'],
@@ -85,6 +94,12 @@
     if(weak.length)li.push(`Needs work: <b>${weak.join(', ')}</b>.`);
     a.results.forEach(r=>{const blanks=r.total-r.answered;if(blanks)li.push(`${r.name}: <b>${blanks} left blank</b>${r.timedOut?' when time ran out':''}. In the last minute, fill in every blank. Wrong answers cost nothing.`);
       else if(r.elapsed!==undefined&&r.limit&&r.elapsed<r.limit*0.6&&pct(r.correct,r.total)<85)li.push(`${r.name}: finished with lots of time left but missed some. Use the spare time to recheck.`)});
+    const nm=R.filter(q=>!q.ok&&q.mine&&q.x[1][3]==='No mistakes'&&q.mine==='D').length;
+    if(nm>=2)li.push(`Language: you chose <b>“No mistakes” ${nm} times when one sentence had an error</b>. On these questions you are hunting for the WRONG sentence. Check A, B, and C one at a time, and pick D only if all three are clean.`);
+    const pickedRight=R.filter(q=>!q.ok&&q.mine&&q.mine!=='D'&&q.x[1][3]==='No mistakes'&&q.x[2]!=='D').length;
+    if(pickedRight>=2)li.push(`Language: ${pickedRight} times you picked a sentence that was actually <b>correct</b>. The question asks which one has the <b>mistake</b>.`);
+    const opp=R.filter(q=>!q.ok&&/means the opposite/.test(q.x[0])).length;
+    if(opp>=2)li.push(`Verbal: ${opp} “opposite” questions missed. The trap answer is always a word that means the <b>same</b>. Before you choose, say “opposite” to yourself.`);
     const rw=R.filter(q=>q.rightToWrong).length;if(rw)li.push(`You changed a <b>right answer to a wrong one ${rw} time${rw>1?'s':''}</b>. Only change an answer if you find a real mistake.`);
     R.filter(q=>!q.ok).forEach(q=>tipsFor(q.s.name,q.x).forEach(t=>tips.set(t,(tips.get(t)||0)+1)));
     const top=[...tips.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -96,7 +111,7 @@
   let filter='mistakes';
   window.showAttempt=(id,f)=>{if(f)filter=f;const a=saved().find(x=>x.id===id);const test=a&&testOf(a);show('review');
     if(!test){$('#review').innerHTML=`<div class="card"><p>This test is no longer in the app.</p><button class="outline" onclick="review()">Back</button></div>`;return}
-    const {r,t,p}=totals(a),R=rows(a,test),mine=TEST_FEEDBACK[a.title]&&a.id<REVIEWED_BEFORE?TEST_FEEDBACK[a.title]:null;
+    const {r,t,p}=totals(a),R=rows(a,test),mine=TEST_FEEDBACK[a.title]&&a.id<REVIEWED_BEFORE?TEST_FEEDBACK[a.title]:(a.title===SIM_REVIEW.title&&a.id>=SIM_REVIEW.from&&a.id<SIM_REVIEW.to?SIM_REVIEW.text:null);
     let html=`<div class="card"><button class="outline" onclick="review()">← All results</button>
       <h1 style="margin-bottom:4px">${a.title}</h1><div class="small">${a.date}${a.durationSeconds?' • took '+format(a.durationSeconds):''}</div>
       <p class="score">${p}% <span style="font-size:22px;color:var(--muted)">(${r}/${t})</span></p>
