@@ -139,5 +139,6 @@ summaryText=function(id){const a=saved().find(x=>x.id===id),test=T.find(x=>x.tit
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');const r=b.dataset.view==='review';$('#practice').classList.toggle('hidden',r);$('#review').classList.toggle('hidden',!r);if(r)review()});$('#clearData').onclick=()=>{if(confirm('Clear all saved practice history from this browser?')){localStorage.removeItem(key);review()}};practiceHome();
 </script>
 <script src="sim-2hr.js"></script>
+<script src="his-results.js"></script>
 <script src="review.js"></script>
 </body></html>
