@@ -130,10 +130,35 @@ th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.03
     <div class="reveal">Middle word: <b>athletes</b>. “<b>All</b> athletes” covers it, so the bridge works, even though the first sentence says “some.” The students who are athletes are healthy: <span class="pill t">TRUE</span>.</div>
   </div>
 
-  <div class="rule warn"><b>If the bridge works, which answer is it?</b><br>
-    • <b>All + All</b> → “All A are C” is TRUE.<br>
-    • <b>Anything + No</b> → “No A are C” is TRUE, and “Some A are C” is FALSE.<br>
-    • <b>Some + All</b> → “Some A are C” is TRUE, but “All A are C” is UNCERTAIN (only <i>some</i> A crossed the bridge).</div>
+  <h3 style="margin-top:22px">Step 1b: The bridge works, so what does it prove?</h3>
+  <p>Ask two questions:</p>
+  <ol>
+    <li><b>How much of the first group steps onto the bridge?</b> Look at the statement about the group the answer starts with. “<b>All</b> A are B” means <i>all</i> of A crosses. “<b>Some</b> A are B” means only <i>some</i> of A crosses.</li>
+    <li><b>What’s on the other side?</b> “<b>All</b> B are C” means they <b>are</b> C. “<b>No</b> B are C” means they are <b>not</b> C.</li>
+  </ol>
+  <table>
+    <tr><th>Group statement</th><th>Other statement</th><th>What is guaranteed</th></tr>
+    <tr><td><b>All</b> A are B</td><td><b>All</b> B are C</td><td><b>All</b> A are C</td></tr>
+    <tr><td><b>All</b> A are B</td><td><b>No</b> B are C</td><td><b>No</b> A are C</td></tr>
+    <tr><td><b>Some</b> A are B</td><td><b>All</b> B are C</td><td><b>Some</b> A are C</td></tr>
+    <tr><td><b>Some</b> A are B</td><td><b>No</b> B are C</td><td><b>Some</b> A are <b>not</b> C</td></tr>
+  </table>
+  <div class="rule"><b>Then compare the question to what’s guaranteed:</b><br>
+    • It <b>says the same thing</b> → <b>TRUE</b><br>
+    • It <b>says the opposite</b> → <b>FALSE</b>. The opposite pairs are “<b>All</b> A are C” vs. “<b>Some</b> A are <b>not</b> C,” and “<b>No</b> A are C” vs. “<b>Some</b> A <b>are</b> C.”<br>
+    • <b>Anything else</b> → <b>UNCERTAIN</b></div>
+  <div class="ex">
+    <div class="s"><span class="cov">Some</span> fruits are <span class="mid">sour</span>. <span class="cov">No</span> <span class="mid">sour</span> things are sweet.</div>
+    <div class="concl">Which of these are true, false, or uncertain? <b>(1)</b> Some fruits are not sweet. <b>(2)</b> No fruits are sweet. <b>(3)</b> All fruits are sweet. <b>(4)</b> Some fruits are sweet.</div>
+    <button class="btn" onclick="show(this)">Show me</button>
+    <div class="reveal">Bridge: “No sour” covers <b>sour</b> ✅. Table: <b>Some + No</b> guarantees “Some fruits are <b>not</b> sweet.”<br>
+      (1) Same thing → <span class="pill t">TRUE</span><br>
+      (2) Only <i>some</i> fruits crossed. The others (bananas!) could be sweet → <span class="pill u">UNCERTAIN</span><br>
+      (3) The opposite of “some are not sweet” → <span class="pill f">FALSE</span><br>
+      (4) Not guaranteed and not ruled out → <span class="pill u">UNCERTAIN</span><br>
+      See the Venn pictures for this one in Step 2, Example 4.</div>
+  </div>
+  <div class="rule warn"><b>Watch out:</b> the statements can come in either order. “No birds are fish. All robins are birds. → No robins are fish”: the group is <b>robins</b> (“<b>All</b> robins are birds”), and the other side is “<b>No</b> birds are fish.” All + No → No robins are fish: TRUE.</div>
 </div>
 
 <!-- STEP 2 -->
@@ -160,6 +185,11 @@ th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.03
   <h3>Example 3: the facts force “no”</h3>
   <div class="ex" style="margin-top:6px"><div class="s">All glorps are blue. No blue things are flinks. → <b>Some glorps are flinks?</b></div></div>
   <div class="grid2" id="glorps"></div>
+
+  <h3>Example 4: “some” crosses only partway</h3>
+  <div class="ex" style="margin-top:6px"><div class="s">Some fruits are sour. No sour things are sweet. → <b>No fruits are sweet?</b></div></div>
+  <div class="grid2" id="fruits"></div>
+  <p>The ✕ (sour fruits) is never inside “sweet” in either picture, so “Some fruits are <b>not</b> sweet” is <span class="pill t">TRUE</span>. But the rest of the fruit circle can go either way, so “<b>No</b> fruits are sweet” and “<b>Some</b> fruits are sweet” are both <span class="pill u">UNCERTAIN</span>.</p>
 </div>
 
 <!-- STEP 3 -->
@@ -196,7 +226,7 @@ th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.03
   <ol>
     <li><b>Made-up words?</b> Swap in real ones (dogs, animals, fish).</li>
     <li><b>Find the middle word.</b> Is it covered (right after “All,” or in a “No” sentence)? If not → <b>UNCERTAIN</b>.</li>
-    <li><b>Covered?</b> All + All → true. Anything + No → “no” is true, “some” is false. Some + All → “some” is true.</li>
+    <li><b>Covered?</b> Use the table: All+All → all are · All+No → none are · Some+All → some are · Some+No → some are <b>not</b>. Same → true, opposite → false, anything else → uncertain.</li>
     <li><b>Still unsure?</b> Sketch a tiny Venn and try to <b>break</b> it. If it breaks → uncertain.</li>
     <li><b>Taller / older / before?</b> Draw a line. A “V” shape → uncertain.</li>
     <li><b>“All” never flips.</b> “No” and “some” do.</li>
@@ -234,6 +264,9 @@ document.getElementById('glorps').innerHTML=
   fig('bad',svg(340,190,circ(110,95,72,COL.b,'blue',110,46)+circ(110,108,32,COL.a,'glorps')+circ(262,95,50,COL.c,'flinks')),'Glorps are trapped inside “blue,” and flinks can never touch blue.')+
   `<div class="fig" style="display:flex;align-items:center;justify-content:center;text-align:left;padding:16px"><div>Try to draw a glorp that is a flink. <b>You can’t.</b> The facts force the opposite, so “Some glorps are flinks” is <span class="pill f">FALSE</span>.<br><br>And “<b>No</b> glorps are flinks” would be <span class="pill t">TRUE</span>.</div></div>`;
 
+document.getElementById('fruits').innerHTML=
+  fig('',svg(340,200,circ(120,100,60,COL.a,'sour',120,58)+circ(262,100,55,COL.c,'sweet',262,64)+circ(190,112,50,COL.b,'fruits',190,152)+X(158,108)+`<text x="224" y="116" text-anchor="middle" font-size="18" font-weight="800" fill="#172033">?</text>`),'<b>Picture 1:</b> some fruits (bananas) are sweet, marked <b>?</b>')+
+  fig('',svg(340,200,circ(120,100,60,COL.a,'sour',120,58)+circ(262,100,55,COL.c,'sweet',262,64)+circ(150,140,45,COL.b,'fruits',160,172)+X(140,120)),'<b>Picture 2:</b> no fruit is sweet');
 function lineFig(names,cap,cls){const n=names.length,gap=260/(n-1);let s=`<line x1="30" y1="60" x2="310" y2="60" stroke="#9aa7b6" stroke-width="3"/><text x="30" y="28" font-size="13" fill="#65708a">taller / more / earlier</text><text x="310" y="28" font-size="13" fill="#65708a" text-anchor="end">shorter / less / later</text>`;
   names.forEach((nm,i)=>{const x=40+i*gap;s+=`<circle cx="${x}" cy="60" r="9" fill="#14395f"/><text x="${x}" y="92" text-anchor="middle" font-size="15" font-weight="700">${nm}</text>`});return fig(cls,svg(340,110,s),cap)}
 function vFig(top1,top2,bottom,cap){const s=`<text x="30" y="20" font-size="13" fill="#65708a">higher</text><text x="30" y="150" font-size="13" fill="#65708a">lower</text>
@@ -265,6 +298,10 @@ const Q=[
  ['Every member of the band plays guitar. Leo plays guitar.','Leo is a member of the band.','U','“Every” means “All.” The middle words “plays guitar” are never covered, so Leo could play guitar without being in the band.'],
  ['All squares are rectangles. All rectangles have four sides.','Some squares do not have four sides.','F','All + All: every square has four sides, so this is false.'],
  ['Some painters are poets.','Some poets are painters.','T','“Some” flips both ways.'],
+ ['Some fruits are sour. No sour things are sweet.','No fruits are sweet.','U','Some + No only guarantees “some fruits are NOT sweet.” The other fruits could be sweet.'],
+ ['Some fruits are sour. No sour things are sweet.','All fruits are sweet.','F','Some + No guarantees “some fruits are NOT sweet,” which is the opposite of “all are sweet.”'],
+ ['Some kids are artists. All artists are creative.','All kids are creative.','U','Some + All only guarantees “SOME kids are creative.” The other kids could be anything.'],
+ ['All pilots are trained. No trained people are careless.','Some pilots are careless.','F','All + No guarantees “no pilots are careless,” the opposite of “some are.”'],
 ];
 const NAME={T:'True',F:'False',U:'Uncertain'};
 let order,idx,right,start,times,answered;
