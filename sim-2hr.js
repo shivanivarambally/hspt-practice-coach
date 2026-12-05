@@ -261,7 +261,7 @@
     qf(usage,['The box of crayons is on the shelf.','Everyone in the choir knows the song.','There are three reasons for the delay.',NM],'D'),
     qf(usage,['Its time to leave for the game.','The dog wagged its tail.','They’re bringing snacks.',NM],'A','It’s = it is.'),
     qf(usage,['The students voted, and the results were close.','I bought apples, oranges and, pears.','After lunch, we went outside.',NM],'B'),
-    qf(usage,['She runs faster than him.','The book was more interesting than the movie.','Of the two dogs, Max is the friendlier.',NM],'A','“Faster than he (does).”'),
+    qf(usage,['She runs more faster than her brother.','The book was more interesting than the movie.','Of the two dogs, Max is the friendlier.',NM],'A','“More faster” uses two comparatives; say “faster.”'),
     qf(usage,['The group of hikers has reached the summit.','Mathematics is my favorite subject.','One of the windows were broken.',NM],'C','The subject is “one,” so use “was.”'),
     qf(usage,['I could of finished sooner.','He should have called.','We might have missed the bus.',NM],'A','“Could have,” never “could of.”'),
     qf(usage,['My brother said, “Let’s go to the park.”','Did you read “The Gift of the Magi”?','“Wait for me” shouted Ana.',NM],'C','A comma or exclamation point is needed after “me.”'),
