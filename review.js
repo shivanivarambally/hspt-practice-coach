@@ -138,10 +138,45 @@
   };
 
   // Results list: % and links to the question review.
+  const importBtn=`<button class="outline" onclick="importView()">Import results from a copied summary</button>`;
   review=function(){const a=saved();show('review');
-    $('#review').innerHTML=a.length?`<div class="card"><h1>Results</h1><p class="small">Saved only in this browser on this computer. Open any test to see every question, his answer, the right answer, and feedback.</p>
-      <table class="table"><tr><th>Test</th><th>Score</th><th>When</th><th></th></tr>${a.map(x=>{const {r,t,p}=totals(x);return `<tr><td>✓ <b>${x.title}</b></td><td class="${p>=80?'good':'bad'}">${p}% <span class="small">(${r}/${t})</span></td><td class="small">${x.date}${x.durationSeconds?'<br>took '+format(x.durationSeconds):''}</td><td><button class="primary" onclick="showAttempt(${x.id})">Questions &amp; feedback</button> <button class="outline" onclick="exportRun(${x.id})">Copy summary</button></td></tr>`}).join('')}</table></div>`
-      :`<div class="card empty"><h2>No saved practice runs yet</h2><p>Complete a timed test and its results will appear here.</p></div>`};
+    $('#review').innerHTML=a.length?`<div class="card"><h1>Results</h1><p class="small">Results are saved only in the browser where the test was taken. To see them on another device, copy the summary there and use “Import results” here. Open any test to see every question, his answer, the right answer, and feedback.</p>
+      <table class="table"><tr><th>Test</th><th>Score</th><th>When</th><th></th></tr>${a.map(x=>{const {r,t,p}=totals(x);return `<tr><td>✓ <b>${x.title}</b>${x.imported?' <span class="small">(imported)</span>':''}</td><td class="${p>=80?'good':'bad'}">${p}% <span class="small">(${r}/${t})</span></td><td class="small">${x.date}${x.durationSeconds?'<br>took '+format(x.durationSeconds):''}</td><td><button class="primary" onclick="showAttempt(${x.id})">Questions &amp; feedback</button> <button class="outline" onclick="exportRun(${x.id})">Copy summary</button></td></tr>`}).join('')}</table><br>${importBtn}</div>`
+      :`<div class="card empty"><h2>No saved practice runs yet</h2><p>Results are saved only in the browser where a test was taken. If he took tests on another device, paste their summaries here.</p>${importBtn}</div>`};
+
+  // Import: rebuild attempts from the text made by “Copy summary”. Several summaries can be pasted at once.
+  const toSec=s=>{const m=String(s).match(/(\d+):(\d+)/);return m?(+m[1])*60+(+m[2]):undefined};
+  function parseDate(s){const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?/i);
+    if(!m)return NaN;let h=+m[4];if(m[7]){const pm=/pm/i.test(m[7]);if(h===12)h=pm?12:0;else if(pm)h+=12}
+    return new Date(+m[3],+m[1]-1,+m[2],h,+m[5],+m[6]).getTime()}
+  function parseSummaries(text){const out=[],problems=[];
+    const lines=text.replace(/\\\s*$/gm,'').split(/\r?\n/).map(l=>l.trim());
+    const blocks=[];lines.forEach(l=>{const m=l.match(/^HSPT Practice Coach summary\s*[—-]\s*(.+)$/);if(m)blocks.push({title:m[1].trim(),lines:[]});else if(blocks.length)blocks[blocks.length-1].lines.push(l)});
+    if(!blocks.length)problems.push('No summary found. It should start with “HSPT Practice Coach summary — ”.');
+    for(const b of blocks){const test=T.find(t=>t.title===b.title);if(!test){problems.push(`“${b.title}” is not a test in the app.`);continue}
+      let completed='',dur,si=-1;const answers={},events=[],results=test.sections.map(s=>({name:s.name,total:s.items.length,correct:0,answered:0,changes:0}));let seen=0;
+      for(const l of b.lines){let m;
+        if(m=l.match(/^Completed:\s*(.+)$/))completed=m[1];
+        else if(m=l.match(/^Total completion time:\s*(\d+:\d+)/))dur=toSec(m[1]);
+        else if(m=l.match(/^(.+?):\s*(\d+)\/(\d+);(.*)$/)){si=test.sections.findIndex(s=>s.name===m[1].trim());if(si<0){problems.push(`${b.title}: unknown section “${m[1]}”.`);continue}
+          const r=results[si];r.correct=+m[2];const rest=m[4];let t;
+          if(t=rest.match(/time (\d+:\d+) of (\d+:\d+)/)){r.elapsed=toSec(t[1]);r.limit=toSec(t[2]);r.timedOut=r.elapsed>=r.limit}
+          if(t=rest.match(/answered (\d+)\//))r.answered=+t[1];if(t=rest.match(/changed answers (\d+)/))r.changes=+t[1]}
+        else if((m=l.match(/^Q(\d+):\s*([A-D]|blank)\b.*?(?:first answer at (\d+) sec)?/i))&&si>=0){const qi=+m[1]-1;if(qi>=test.sections[si].items.length)continue;seen++;
+          if(m[2]!=='blank'){const id=`${si}-${qi}`;answers[id]=m[2].toUpperCase();const at=l.match(/first answer at (\d+) sec/);events.push({id,answer:answers[id],changed:false,at:at?+at[1]*1000:0})}}}
+      if(!seen){problems.push(`${b.title}: no question lines found.`);continue}
+      const id=parseDate(completed);
+      out.push({id:isNaN(id)?Date.now()+out.length:id,title:b.title,date:completed||new Date().toLocaleString(),durationSeconds:dur,results,answers,events,imported:true})}
+    return {out,problems}}
+  window.importView=()=>{show('review');$('#review').innerHTML=`<div class="card"><button class="outline" onclick="review()">← Results</button><h1>Import results</h1>
+    <p>On the device where he took the test, open Parent review, click “Copy summary,” and paste it below. You can paste several summaries at once.</p>
+    <textarea id="importText" style="width:100%;min-height:300px;padding:12px;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px" placeholder="HSPT Practice Coach summary — …"></textarea><br><br>
+    <button class="primary" onclick="doImport()">Import</button> <span id="importMsg"></span></div>`};
+  window.doImport=()=>{const {out,problems}=parseSummaries($('#importText').value);const a=saved();let added=0,dup=0;
+    out.forEach(x=>{if(a.some(y=>y.title===x.title&&(y.id===x.id||y.date===x.date))){dup++;return}a.push(x);added++});
+    a.sort((x,y)=>y.id-x.id);put(a);
+    if(added&&!problems.length){review();$('#review .card').insertAdjacentHTML('afterbegin',`<div class="notice">Imported ${added} test${added>1?'s':''}${dup?` (${dup} already here)`:''}.</div>`);return}
+    $('#importMsg').innerHTML=`${added?`<b class="good">Imported ${added}.</b> `:''}${dup?`${dup} already here. `:''}${problems.map(p=>`<div class="bad">${p}</div>`).join('')}`};
 
   // Checkmarks and % on the test list.
   const baseHome=practiceHome;
