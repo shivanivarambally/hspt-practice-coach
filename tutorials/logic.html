@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Tutorial — True, False, or Uncertain?</title>
+<style>
+:root{--ink:#172033;--muted:#65708a;--paper:#fffdf8;--navy:#14395f;--blue:#2d6ea8;--line:#dce3ea;--soft:#eef5fb;--good:#18744d;--bad:#a63737;--amber:#8a6400;--hl:#fff1a8;--green:#d9f2e3;--red:#fbe1e1}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:var(--ink);font:17px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:860px;margin:auto;padding:24px}
+a{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.brand{font-weight:800;font-size:20px;color:var(--navy)}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:white;padding:8px 14px;color:var(--navy)}
+.btn.primary{background:var(--navy);color:white;border-color:var(--navy);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:18px;box-shadow:0 4px 14px #18324b0c}
+h1{margin:0 0 6px;font-size:30px;color:var(--navy)}
+h2{margin:0 0 10px;color:var(--navy);font-size:23px}
+h2 .step{display:inline-block;background:var(--navy);color:white;border-radius:99px;font-size:14px;padding:2px 10px;margin-right:8px;vertical-align:middle}
+.lead{color:var(--muted);margin-top:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.toc a{text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:white}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.answers div{border-radius:10px;padding:12px;text-align:center}
+.answers b{display:block;font-size:20px}
+.t{background:var(--green)}.f{background:var(--red)}.u{background:#fff4cc}
+.ex{border:1px solid var(--line);border-radius:10px;background:white;padding:14px 16px;margin:12px 0}
+.ex .s{margin:2px 0}
+.ex .concl{margin-top:6px;color:var(--muted)}
+.ex .concl b{color:var(--ink)}
+.reveal{margin-top:10px;display:none;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.ex.shown .reveal{display:block}
+.mid,.cov{border-radius:4px;padding:0 3px;transition:background .2s}
+.ex.shown .mid{background:var(--hl);font-weight:700}
+.ex.shown .cov{background:var(--green);font-weight:700;outline:2px solid var(--good)}
+.rule{border-left:5px solid var(--good);background:#f2faf5;padding:12px 16px;border-radius:8px;margin:12px 0}
+.rule.warn{border-left-color:#c9a227;background:#fffaf0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fig{border:1px solid var(--line);border-radius:10px;background:white;padding:10px;text-align:center}
+.fig .cap{font-size:15px;margin-top:4px}
+.fig.good{border:2px solid var(--good)}.fig.bad{border:2px solid var(--bad)}
+svg text{font-family:system-ui,-apple-system,sans-serif}
+table{width:100%;border-collapse:collapse;background:white;border-radius:10px;overflow:hidden}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px}
+.pill.t{color:var(--good)}.pill.f{color:var(--bad)}.pill.u{color:var(--amber)}
+/* practice */
+#quiz .q{font-size:20px;font-weight:600;margin:10px 0}
+#quiz .q .c{display:block;margin-top:10px;font-weight:400;color:var(--muted);font-size:17px}
+#quiz .q .c b{color:var(--ink)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.choices button{font:inherit;font-size:18px;font-weight:700;padding:14px;border-radius:10px;border:2px solid var(--line);background:white;cursor:pointer}
+.choices button:hover:not(:disabled){border-color:var(--blue)}
+.choices button.right{background:var(--green);border-color:var(--good)}
+.choices button.wrong{background:var(--red);border-color:var(--bad)}
+.fb{padding:12px 14px;border-radius:8px;margin-top:6px}
+.fb.ok{background:var(--green)}.fb.no{background:var(--red)}
+.bar{height:8px;background:#e6ebf0;border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar>div{height:100%;background:var(--blue);transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.big{font-size:44px;font-weight:850;color:var(--navy);margin:0}
+.cheat ol{margin:6px 0 0;padding-left:22px}.cheat li{margin:6px 0}
+@media(max-width:640px){main{padding:14px}.card{padding:16px}.grid2,.grid3,.answers{grid-template-columns:1fr}.choices{grid-template-columns:1fr}h1{font-size:25px}.top{flex-direction:column;align-items:flex-start}}
+@media print{.btn,.toc,#practice{display:none}.ex .reveal{display:block}body{background:white}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div><div class="brand">HSPT Practice Coach · Tutorials</div><div style="color:var(--muted);font-size:14px">Verbal Skills: logic questions</div></div>
+  <div><a class="btn" href="./">All tutorials</a> <a class="btn" href="../">← Back to practice tests</a></div>
+</div>
+
+<div class="card">
+  <h1>True, False, or Uncertain?</h1>
+  <p class="lead">A 10-minute guide to HSPT logic questions, plus a timed practice round. By the end you should answer most of these in under 20 seconds.</p>
+  <p>On the HSPT you’ll see questions like this:</p>
+  <div class="ex" style="margin-bottom:0">
+    <div class="s">All plums are veks. Some veks are rals. Some plums are rals.</div>
+    <div class="concl">If the first two statements are true, the third is: <b>A) true &nbsp; B) false &nbsp; C) uncertain</b></div>
+  </div>
+  <div class="answers">
+    <div class="t"><b>TRUE</b>It <i>must</i> happen, every single time</div>
+    <div class="f"><b>FALSE</b>It <i>can’t</i> happen, ever</div>
+    <div class="u"><b>UNCERTAIN</b>It <i>could</i> go either way</div>
+  </div>
+  <p style="margin-bottom:0">The big idea: <b>“could be true” is not enough.</b> If you can picture even one way the third statement fails, it’s <b>uncertain</b>.</p>
+  <div class="toc"><a href="#s1">1 · Middle-word check</a><a href="#s2">2 · Venn: try to break it</a><a href="#s3">3 · Bigger / older / before</a><a href="#s4">4 · Flips</a><a href="#practice">▶ Practice</a><a href="#cheat">Cheat sheet</a></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="card" id="s1">
+  <h2><span class="step">Step 1</span>The 3-second middle-word check</h2>
+  <p>In a two-statement question, one word shows up in <b>both</b> statements. That’s the <b>middle word</b>. It’s the bridge between the first group and the last group.</p>
+  <div class="rule"><b>The bridge only works if the middle word is “covered” at least once:</b><br>
+    ✅ it comes <b>right after “All”</b> (or “Every”), or<br>
+    ✅ it’s anywhere in a <b>“No”</b> sentence.<br>
+    ❌ Not covered? Then the statements don’t connect, so the answer is <b>UNCERTAIN</b>. Done!</div>
+  <p>Tap <b>Show me</b> on each example.</p>
+
+  <div class="ex">
+    <div class="s">All plums are <span class="mid">veks</span>. Some <span class="mid">veks</span> are rals.</div>
+    <div class="concl">→ Some plums are rals. &nbsp;<b>True, false, or uncertain?</b></div>
+    <button class="btn" onclick="show(this)">Show me</button>
+    <div class="reveal">Middle word: <b>veks</b>. It never comes right after “All” (“<i>are</i> veks,” “<i>Some</i> veks”), and there’s no “No.” <b>Not covered, so the bridge is broken: <span class="pill u">UNCERTAIN</span></b>.</div>
+  </div>
+
+  <div class="ex">
+    <div class="s">All cats are <span class="mid">mammals</span>. <span class="cov">All</span> <span class="mid">mammals</span> breathe air.</div>
+    <div class="concl">→ All cats breathe air. &nbsp;<b>True, false, or uncertain?</b></div>
+    <button class="btn" onclick="show(this)">Show me</button>
+    <div class="reveal">Middle word: <b>mammals</b>. “<b>All</b> mammals” covers it, so the bridge works. Cats → mammals → breathe air: <span class="pill t">TRUE</span>.</div>
+  </div>
+
+  <div class="ex">
+    <div class="s">All glorps are <span class="mid">blue</span>. <span class="cov">No</span> <span class="mid">blue</span> things are flinks.</div>
+    <div class="concl">→ Some glorps are flinks. &nbsp;<b>True, false, or uncertain?</b></div>
+    <button class="btn" onclick="show(this)">Show me</button>
+    <div class="reveal">Middle word: <b>blue</b>. It’s in a “<b>No</b>” sentence, so it’s covered. Glorps are all blue, and nothing blue is a flink, so no glorp can be a flink. “Some glorps are flinks” is <span class="pill f">FALSE</span>.</div>
+  </div>
+
+  <div class="ex">
+    <div class="s">Some students are <span class="mid">athletes</span>. <span class="cov">All</span> <span class="mid">athletes</span> are healthy.</div>
+    <div class="concl">→ Some students are healthy. &nbsp;<b>True, false, or uncertain?</b></div>
+    <button class="btn" onclick="show(this)">Show me</button>
+    <div class="reveal">Middle word: <b>athletes</b>. “<b>All</b> athletes” covers it, so the bridge works, even though the first sentence says “some.” The students who are athletes are healthy: <span class="pill t">TRUE</span>.</div>
+  </div>
+
+  <div class="rule warn"><b>If the bridge works, which answer is it?</b><br>
+    • <b>All + All</b> → “All A are C” is TRUE.<br>
+    • <b>Anything + No</b> → “No A are C” is TRUE, and “Some A are C” is FALSE.<br>
+    • <b>Some + All</b> → “Some A are C” is TRUE, but “All A are C” is UNCERTAIN (only <i>some</i> A crossed the bridge).</div>
+</div>
+
+<!-- STEP 2 -->
+<div class="card" id="s2">
+  <h2><span class="step">Step 2</span>Venn diagrams: try to break it</h2>
+  <p>You only ever need three shapes. Draw them small, in the margin.</p>
+  <div class="grid3" id="shapes"></div>
+  <div class="rule"><b>The speed trick:</b> don’t try to prove it’s true. Instead, try to draw the facts so the third statement <b>fails</b>.<br>
+    • You <b>can</b> draw it failing → <b>UNCERTAIN</b><br>
+    • You <b>can’t</b>, no matter what → <b>TRUE</b><br>
+    • The facts force the <b>opposite</b> → <b>FALSE</b></div>
+
+  <h3>Example 1: the one that tricks everyone</h3>
+  <div class="ex" style="margin-top:6px"><div class="s">All plums are veks. Some veks are rals. → <b>Some plums are rals?</b></div></div>
+  <p>Both pictures below follow the two facts exactly. Look where the rals are:</p>
+  <div class="grid2" id="plums"></div>
+  <p>Picture 2 breaks the third statement, and nothing in the facts stops you from drawing it. <b>Two possible pictures with different results means <span class="pill u">UNCERTAIN</span>.</b></p>
+
+  <h3>Example 2: one you can’t break</h3>
+  <div class="ex" style="margin-top:6px"><div class="s">Some students are athletes. All athletes are healthy. → <b>Some students are healthy?</b></div></div>
+  <div class="grid2" id="athletes"></div>
+  <p>The ✕ marks students who are athletes. Athletes sit completely inside “healthy,” so the ✕ is <i>always</i> inside healthy. You can’t break it: <span class="pill t">TRUE</span>.</p>
+
+  <h3>Example 3: the facts force “no”</h3>
+  <div class="ex" style="margin-top:6px"><div class="s">All glorps are blue. No blue things are flinks. → <b>Some glorps are flinks?</b></div></div>
+  <div class="grid2" id="glorps"></div>
+</div>
+
+<!-- STEP 3 -->
+<div class="card" id="s3">
+  <h2><span class="step">Step 3</span>Bigger, older, before: draw a line, not a Venn</h2>
+  <p>When the statements <b>compare</b> things (taller, faster, more, before, after), Venn diagrams don’t help. Put the names on a line instead, with <b>“more / taller / earlier” always on the left</b>.</p>
+  <div class="grid2" id="lines"></div>
+  <div class="rule"><b>All the names on one connected line → TRUE or FALSE.</b><br>
+    Two names each attached only to a third person (a “V” shape) → <b>UNCERTAIN</b>.</div>
+  <div class="rule warn"><b>Don’t overthink the easy ones.</b> “Maria is taller than Jon. Jon is taller than Lee.” makes “Maria is taller than Lee” simply <span class="pill t">TRUE</span>. It’s a straight line with no gaps.</div>
+</div>
+
+<!-- STEP 4 -->
+<div class="card" id="s4">
+  <h2><span class="step">Step 4</span>Flips: which ones work backward?</h2>
+  <table>
+    <tr><th>If this is true…</th><th>…is the flip true?</th><th>Why</th></tr>
+    <tr><td>No cats are dogs</td><td>No dogs are cats: <span class="pill t">TRUE</span></td><td>“No” works both ways</td></tr>
+    <tr><td>Some painters are poets</td><td>Some poets are painters: <span class="pill t">TRUE</span></td><td>“Some” works both ways</td></tr>
+    <tr><td>All tigers are cats</td><td>All cats are tigers: <span class="pill u">UNCERTAIN</span></td><td>“All” does <b>not</b> flip. Lions are cats too!</td></tr>
+  </table>
+</div>
+
+<!-- PRACTICE -->
+<div class="card" id="practice">
+  <h2><span class="step">Practice</span>Timed round</h2>
+  <p class="lead">Aim for <b>under 20 seconds</b> each. Use the middle-word check first, then a quick sketch only if you need one.</p>
+  <div id="quiz"></div>
+</div>
+
+<!-- CHEAT SHEET -->
+<div class="card cheat" id="cheat">
+  <h2>Cheat sheet for test day</h2>
+  <ol>
+    <li><b>Made-up words?</b> Swap in real ones (dogs, animals, fish).</li>
+    <li><b>Find the middle word.</b> Is it covered (right after “All,” or in a “No” sentence)? If not → <b>UNCERTAIN</b>.</li>
+    <li><b>Covered?</b> All + All → true. Anything + No → “no” is true, “some” is false. Some + All → “some” is true.</li>
+    <li><b>Still unsure?</b> Sketch a tiny Venn and try to <b>break</b> it. If it breaks → uncertain.</li>
+    <li><b>Taller / older / before?</b> Draw a line. A “V” shape → uncertain.</li>
+    <li><b>“All” never flips.</b> “No” and “some” do.</li>
+    <li><b>Clean, simple chain? It’s TRUE.</b> Don’t second-guess it.</li>
+  </ol>
+  <p style="margin-bottom:0"><button class="btn" onclick="window.print()">Print this page</button> <a class="btn" href="../">← Back to practice tests</a></p>
+</div>
+</main>
+
+<script>
+// ---------- Step 1 reveal ----------
+function show(btn){const ex=btn.closest('.ex');ex.classList.add('shown');btn.remove()}
+
+// ---------- SVG helpers ----------
+const COL={a:'#2d6ea8',b:'#18744d',c:'#b5651d'};
+function svg(w,h,inner){return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;height:auto" role="img">${inner}</svg>`}
+function circ(cx,cy,r,col,label,lx,ly){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="2.5"/>`+(label?`<text x="${lx??cx}" y="${ly??cy}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${label}</text>`:'')}
+const X=(x,y)=>`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="20" font-weight="800" fill="#172033">✕</text>`;
+const fig=(cls,inner,cap)=>`<div class="fig ${cls}">${inner}<div class="cap">${cap}</div></div>`;
+
+document.getElementById('shapes').innerHTML=
+  fig('',svg(240,170,circ(120,85,75,COL.b,'B',120,30)+circ(120,100,33,COL.a,'A',120,105)),'<b>All A are B</b><br>A sits inside B')+
+  fig('',svg(240,170,circ(65,85,50,COL.a,'A')+circ(175,85,50,COL.b,'B')),'<b>No A are B</b><br>far apart, never touching')+
+  fig('',svg(240,170,circ(92,85,55,COL.a,'A',72,85)+circ(148,85,55,COL.b,'B',168,85)+X(120,85)),'<b>Some A are B</b><br>overlap; ✕ marks the shared part');
+
+document.getElementById('plums').innerHTML=
+  fig('good',svg(340,200,circ(170,100,90,COL.b,'veks',170,28)+circ(140,110,35,COL.a,'plums',125,112)+circ(190,128,40,COL.c,'rals',205,148)+X(166,118)),'<b>Picture 1:</b> rals overlap the plums.<br>Some plums are rals ✓')+
+  fig('bad',svg(340,200,circ(170,100,90,COL.b,'veks',170,28)+circ(115,110,35,COL.a,'plums')+circ(235,100,45,COL.c,'rals',262,104)+X(212,100)),'<b>Picture 2:</b> rals stay away from the plums.<br>No plum is a ral ✗');
+
+document.getElementById('athletes').innerHTML=
+  fig('good',svg(340,210,circ(170,100,90,COL.b,'healthy',170,26)+circ(178,112,50,COL.a,'athletes',196,116)+circ(110,140,45,COL.c,'students',88,162)+X(140,128)),'Students drawn on the left: ✕ is inside healthy ✓')+
+  fig('good',svg(340,210,circ(170,100,90,COL.b,'healthy',170,26)+circ(162,112,50,COL.a,'athletes',144,116)+circ(232,140,45,COL.c,'students',254,162)+X(202,128)),'Try them on the right: ✕ is still inside healthy ✓');
+
+document.getElementById('glorps').innerHTML=
+  fig('bad',svg(340,190,circ(110,95,72,COL.b,'blue',110,36)+circ(110,108,32,COL.a,'glorps')+circ(262,95,50,COL.c,'flinks')),'Glorps are trapped inside “blue,” and flinks can never touch blue.')+
+  `<div class="fig" style="display:flex;align-items:center;justify-content:center;text-align:left;padding:16px"><div>Try to draw a glorp that is a flink. <b>You can’t.</b> The facts force the opposite, so “Some glorps are flinks” is <span class="pill f">FALSE</span>.<br><br>And “<b>No</b> glorps are flinks” would be <span class="pill t">TRUE</span>.</div></div>`;
+
+function lineFig(names,cap,cls){const n=names.length,gap=260/(n-1);let s=`<line x1="30" y1="60" x2="310" y2="60" stroke="#9aa7b6" stroke-width="3"/><text x="30" y="28" font-size="13" fill="#65708a">taller / more / earlier</text><text x="310" y="28" font-size="13" fill="#65708a" text-anchor="end">shorter / less / later</text>`;
+  names.forEach((nm,i)=>{const x=40+i*gap;s+=`<circle cx="${x}" cy="60" r="9" fill="#14395f"/><text x="${x}" y="92" text-anchor="middle" font-size="15" font-weight="700">${nm}</text>`});return fig(cls,svg(340,110,s),cap)}
+function vFig(top1,top2,bottom,cap){const s=`<text x="30" y="20" font-size="13" fill="#65708a">higher</text><text x="30" y="150" font-size="13" fill="#65708a">lower</text>
+  <line x1="110" y1="50" x2="170" y2="120" stroke="#9aa7b6" stroke-width="3"/><line x1="230" y1="50" x2="170" y2="120" stroke="#9aa7b6" stroke-width="3"/>
+  <circle cx="110" cy="50" r="9" fill="#14395f"/><circle cx="230" cy="50" r="9" fill="#14395f"/><circle cx="170" cy="120" r="9" fill="#14395f"/>
+  <text x="110" y="34" text-anchor="middle" font-size="15" font-weight="700">${top1} ?</text><text x="230" y="34" text-anchor="middle" font-size="15" font-weight="700">${top2} ?</text><text x="170" y="150" text-anchor="middle" font-size="15" font-weight="700">${bottom}</text>`;
+  return fig('bad',svg(340,160,s),cap)}
+document.getElementById('lines').innerHTML=
+  lineFig(['X','Y','Z'],'<b>“X sells more than Y. Z sells fewer than Y.”</b><br>Z sells more than X? <span class="pill f">FALSE</span>. Z is at the far end.','good')+
+  vFig('Ken','Tom','Ray','<b>“Ken beat Ray. Tom beat Ray.”</b><br>Ken beat Tom? <span class="pill u">UNCERTAIN</span>. A “V” shape: nothing compares Ken and Tom.');
+
+// ---------- Practice ----------
+const Q=[
+ ['All bloops are razzies. All razzies are lazzies.','All bloops are lazzies.','T','Middle word “razzies” is covered by “All razzies.” All + All chains → true.'],
+ ['All pens are tools. Some tools are heavy.','Some pens are heavy.','U','Middle word “tools” is never covered. The heavy tools could all be hammers. Uncertain.'],
+ ['No birds are fish. All robins are birds.','No robins are fish.','T','“No birds” covers the middle word. Robins are inside birds, and birds never touch fish.'],
+ ['Some kids are artists. All artists are creative.','Some kids are creative.','T','“All artists” covers the middle word. The kids who are artists are creative. Some + All works.'],
+ ['All tigers are cats.','All cats are tigers.','U','“All” doesn’t flip. Lions are cats too.'],
+ ['Amy is faster than Ben. Cal is faster than Ben.','Amy is faster than Cal.','U','A “V” shape: Amy and Cal are each compared only to Ben.'],
+ ['Some fruits are sour. No sour things are sweet.','Some fruits are not sweet.','T','“No sour” covers the middle word. The sour fruits can’t be sweet.'],
+ ['All glorps are blue. No blue things are flinks.','Some glorps are flinks.','F','“No blue” covers the middle word. No glorp can be a flink, so this is false.'],
+ ['Maria is taller than Jon. Jon is taller than Lee.','Lee is taller than Maria.','F','Line: Maria — Jon — Lee. Lee is the shortest, so false.'],
+ ['Some students play chess. Some chess players are teachers.','Some students are teachers.','U','Two “somes” never link. “Chess players” is never covered.'],
+ ['All snakes are reptiles. No reptiles have fur.','Some snakes have fur.','F','“No reptiles” covers the middle word. No snake can have fur, so this is false.'],
+ ['Train A left before Train B. Train C left after Train B.','Train C left after Train A.','T','Line: A — B — C. C left last, so true.'],
+ ['All zips are mogs. Some lops are zips.','Some lops are mogs.','T','“All zips” covers the middle word. The lops that are zips are also mogs.'],
+ ['All roses are flowers. Some flowers are red.','Some roses are red.','U','“Flowers” is never covered. The red flowers could all be tulips.'],
+ ['No cats are dogs.','No dogs are cats.','T','“No” flips both ways.'],
+ ['Every member of the band plays guitar. Leo plays guitar.','Leo is a member of the band.','U','“Every” means “All.” The middle words “plays guitar” are never covered, so Leo could play guitar without being in the band.'],
+ ['All squares are rectangles. All rectangles have four sides.','Some squares do not have four sides.','F','All + All: every square has four sides, so this is false.'],
+ ['Some painters are poets.','Some poets are painters.','T','“Some” flips both ways.'],
+];
+const NAME={T:'True',F:'False',U:'Uncertain'};
+let order,idx,right,start,times,answered;
+function newRound(){order=[...Q.keys()].sort(()=>Math.random()-.5).slice(0,12);idx=0;right=0;times=[];draw()}
+function draw(){
+  const el=document.getElementById('quiz');
+  if(idx>=order.length){const avg=Math.round(times.reduce((a,b)=>a+b,0)/times.length);
+    const msg=right>=11?'Excellent, you’re ready! 🎉':right>=9?'Solid. Read the explanations for the ones you missed and try again.':'Re-read Steps 1 and 2, then try another round.';
+    el.innerHTML=`<p class="big">${right}/${order.length}</p><p>Average time: <b>${avg} seconds</b> per question ${avg<=20?'✅':'(aim for 20 or less)'}</p><p>${msg}</p><button class="btn primary" onclick="newRound()">New round (shuffled)</button>`;return}
+  const [s,c]=Q[order[idx]];answered=false;start=Date.now();
+  el.innerHTML=`<div class="meta"><span>Question ${idx+1} of ${order.length}</span><span>Score: ${right}</span></div><div class="bar"><div style="width:${idx/order.length*100}%"></div></div>
+    <div class="q">${s}<span class="c">If the statement(s) above are true, then: <b>${c}</b></span></div>
+    <div class="choices">${['T','F','U'].map(k=>`<button data-k="${k}" onclick="pick('${k}')">${NAME[k]}</button>`).join('')}</div><div id="after"></div>`}
+function pick(k){if(answered)return;answered=true;const [, ,ans,why]=Q[order[idx]];const secs=Math.round((Date.now()-start)/1000);times.push(secs);
+  const ok=k===ans;if(ok)right++;
+  document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(b.dataset.k===ans)b.classList.add('right');else if(b.dataset.k===k)b.classList.add('wrong')});
+  document.getElementById('after').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct!':'Not quite. It’s '+NAME[ans]+'.'}</b> ${why} <span style="color:var(--muted)">(${secs}s)</span></div><br><button class="btn primary" onclick="idx++;draw()">${idx===order.length-1?'See my score':'Next question'}</button>`}
+newRound();
+</script>
+</body>
+</html>
